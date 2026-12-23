@@ -34,3 +34,81 @@ function copyListing(){const t=document.getElementById('title').textContent+'\n\
 function editAgain(){document.getElementById('item').focus();window.scrollTo({top:0,behavior:'smooth'})}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
 </script></body></html>
+
+exports.handler = async (event) => {
+  if (event.httpMethod !== "POST") {
+    return { statusCode: 405, body: "Method not allowed" };
+  }
+
+  try {
+    const { item, condition, market, details } =
+      JSON.parse(event.body || "{}");
+
+    if (!item) {
+      return { statusCode: 400, body: "Item required" };
+    }
+
+    const prompt = `
+Estimate a realistic resale price for this product.
+
+Product: ${item}
+Condition: ${condition}
+Market: ${market}
+Details: ${details || "None"}
+
+Give an approximate resale estimate.
+Do not pretend you checked live listings.
+Use the local currency:
+UK GBP, USA USD, Germany EUR, France EUR,
+Australia AUD, Worldwide USD.
+
+Return ONLY JSON:
+{
+ "currency": "GBP",
+ "recommended": 100,
+ "minimum": 80,
+ "maximum": 130,
+ "explanation": "Short explanation"
+}
+`;
+
+    const response = await fetch(
+      "https://api.openai.com/v1/responses",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`
+        },
+        body: JSON.stringify({
+          model: "gpt-6-luna",
+          input: prompt
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error?.message || "AI error");
+    }
+
+    const output = (data.output || [])
+      .flatMap(x => x.content || [])
+      .find(x => x.type === "output_text")?.text;
+
+    if (!output) throw new Error("No AI result");
+
+    return {
+      statusCode: 200,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(JSON.parse(output))
+    };
+
+  } catch (error) {
+    return {
+      statusCode: 500,
+      body: JSON.stringify({ error: error.message })
+    };
+  }
+};
