@@ -1,10 +1,29 @@
+
 export default async (req) => {
   try {
     if (req.method !== "POST") {
       return new Response("Method not allowed", { status: 405 });
     }
 
+    if (!process.env.OPENAI_API_KEY) {
+      throw new Error("Missing OPENAI_API_KEY");
+    }
+
     const { prompt, image } = await req.json();
+
+    const content = [
+      {
+        type: "input_text",
+        text: prompt || "Create a professional sales listing with title, description and keywords."
+      }
+    ];
+
+    if (image) {
+      content.push({
+        type: "input_image",
+        image_url: image
+      });
+    }
 
     const response = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
@@ -13,13 +32,10 @@ export default async (req) => {
         "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`
       },
       body: JSON.stringify({
-        model: "gpt-6",
+        model: "gpt-6-luna",
         input: [{
           role: "user",
-          content: [
-            { type: "input_text", text: prompt || "Create a professional sales listing. Identify the product, describe it, suggest a price range and keywords." },
-            ...(image ? [{ type: "input_image", image_url: image }] : [])
-          ]
+          content
         }]
       })
     });
@@ -27,12 +43,14 @@ export default async (req) => {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error?.message || "AI error");
+      throw new Error(data.error?.message || "OpenAI API error");
     }
 
     return new Response(JSON.stringify({
-      listing: data.output_text
+      listing: data.output_text || "",
+      keywords: ""
     }), {
+      status: 200,
       headers: { "Content-Type": "application/json" }
     });
 
