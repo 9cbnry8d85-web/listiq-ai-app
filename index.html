@@ -1,114 +1,239 @@
+
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827"><link rel="manifest" href="manifest.webmanifest">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<link rel="manifest" href="manifest.webmanifest">
 <title>LISTIQ AI</title>
 <style>
 :root{--bg:#0b1220;--panel:#131e30;--muted:#9aabc1;--text:#f4f7fb;--green:#63e6a5;--line:#26364d}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101d31,#080e18 65%);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main{max-width:620px;margin:auto;padding:22px 16px 40px}.brand{display:flex;justify-content:space-between;align-items:center;margin:8px 0 24px}.logo{font-size:27px;font-weight:850;letter-spacing:-1px}.logo span{color:var(--green)}.tag{font-size:11px;color:var(--green);border:1px solid #34775d;padding:6px 9px;border-radius:20px}
-h1{font-size:29px;line-height:1.08;margin:0 0 8px}.sub{color:var(--muted);line-height:1.5;margin:0 0 22px}.card{background:rgba(19,30,48,.94);border:1px solid var(--line);border-radius:18px;padding:17px;margin:14px 0}
-label{display:block;font-size:13px;font-weight:650;margin:13px 0 7px;color:#dce7f5}input,select,textarea{width:100%;border:1px solid #34465f;border-radius:11px;background:#0d1727;color:var(--text);padding:13px;font:inherit}textarea{min-height:75px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
-button{border:0;border-radius:12px;padding:14px 16px;font-weight:750;font-size:15px;cursor:pointer}.primary{width:100%;margin-top:16px;background:var(--green);color:#082116}.secondary{background:#24354d;color:#e8f0fa}
-.upload{border:1px dashed #536982;border-radius:13px;padding:17px;text-align:center;color:var(--muted);cursor:pointer}.upload img{max-width:100%;max-height:210px;border-radius:10px;display:none;margin:10px auto 0}
-.result{display:none}.eyebrow{font-size:11px;letter-spacing:1.3px;color:var(--green);font-weight:800}.result h2{font-size:21px;margin:8px 0 12px}.output{white-space:pre-wrap;line-height:1.55;color:#e5edf7}.note{font-size:12px;color:var(--muted);line-height:1.45}.actions{display:flex;gap:9px;margin-top:14px}.actions button{flex:1}.footer{text-align:center;color:#71849d;font-size:11px;margin:24px 0 0}
-</style></head>
-<body><main>
-<div class="brand"><div class="logo">LISTIQ <span>AI</span></div><div class="tag">MVP PREVIEW</div></div>
-<h1>Turn any item into a better listing</h1><p class="sub">Create a clear sales listing draft. Add a photo and item details to get started.</p>
-<section class="card">
-<label>Product photo</label><div class="upload" onclick="document.getElementById('photo').click()">Tap to add a photo<input id="photo" type="file" accept="image/*" capture="environment" hidden><img id="preview" alt="Product preview"></div>
-<label for="item">What are you selling?</label><input id="item" placeholder="e.g. BMW E30 OEM hardtop">
-<div class="grid"><div><label for="condition">Condition</label><select id="condition"><option>Used</option><option>New</option><option>Like new</option><option>For parts / repair</option></select></div><div><label for="market">Target market</label><select id="market"><option>United Kingdom</option><option>United States</option><option>Germany</option><option>France</option><option>Australia</option><option>Worldwide</option></select></div></div>
-<label for="details">Extra details</label><textarea id="details" placeholder="Brand, model, part number, defects, included accessories..."></textarea>
-<button class="primary" onclick="generate()">Generate listing</button>
-<p class="note">This MVP creates a local draft template. It is not yet connected to an AI service, live marketplace prices, user accounts or payments.</p></section>
-<section class="card result" id="result"><div class="eyebrow">LISTING DRAFT</div><h2 id="title"></h2><label>Description</label><div class="output" id="description"></div><label>Keywords</label><div class="output" id="keywords"></div><div class="actions"><button class="secondary" onclick="copyListing()">Copy listing</button><button class="secondary" onclick="editAgain()">Edit</button></div></section>
-<p class="footer">LISTIQ AI · MVP preview · No payments enabled</p></main>
-<script>
-let photoData='';
-document.getElementById('photo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{photoData=r.result;const im=document.getElementById('preview');im.src=photoData;im.style.display='block'};r.readAsDataURL(f)});
-function generate(){const item=document.getElementById('item').value.trim();if(!item){alert('Enter the item you are selling first.');return}const condition=document.getElementById('condition').value,market=document.getElementById('market').value,details=document.getElementById('details').value.trim();document.getElementById('title').textContent=item+' — '+condition+' — For Sale';document.getElementById('description').textContent=`For sale: ${item}.\n\nCondition: ${condition}.\nTarget market: ${market}.\n\n${details?details+'\n\n':''}Please review the photos and details carefully and confirm compatibility before purchase. Collection or delivery to be agreed with the seller.`;document.getElementById('keywords').textContent=[...new Set([...item.toLowerCase().split(/\s+/),'used','for sale',market.toLowerCase()])].join(' · ');document.getElementById('result').style.display='block';document.getElementById('result').scrollIntoView({behavior:'smooth'})}
-function copyListing(){const t=document.getElementById('title').textContent+'\n\n'+document.getElementById('description').textContent+'\n\nKeywords: '+document.getElementById('keywords').textContent;navigator.clipboard?.writeText(t).then(()=>alert('Copied'))}
-function editAgain(){document.getElementById('item').focus();window.scrollTo({top:0,behavior:'smooth'})}
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
-</script></body></html>
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#101d31,#080e18 65%);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:620px;margin:auto;padding:22px 16px 40px}
+.brand{display:flex;justify-content:space-between;align-items:center;margin:8px 0 24px}
+.logo{font-size:27px;font-weight:850;letter-spacing:-1px}
+.logo span{color:var(--green)}
+.tag{font-size:11px;color:var(--green);border:1px solid #34775d;padding:6px 9px;border-radius:20px}
+h1{font-size:29px;line-height:1.08;margin:0 0 8px}
+.sub{color:var(--muted);line-height:1.5;margin:0 0 22px}
+.card{background:rgba(19,30,48,.94);border:1px solid var(--line);border-radius:18px;padding:17px;margin:14px 0}
+label{display:block;font-size:13px;font-weight:650;margin:13px 0 7px;color:#dce7f5}
+input,select,textarea{width:100%;border:1px solid #34465f;border-radius:11px;background:#0d1727;color:var(--text);padding:13px;font:inherit}
+textarea{min-height:75px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+button{border:0;border-radius:12px;padding:14px 16px;font-weight:750;font-size:15px;cursor:pointer}
+.primary{width:100%;margin-top:16px;background:var(--green);color:#082116}
+.primary:disabled{opacity:.6;cursor:wait}
+.secondary{background:#24354d;color:#e8f0fa}
+.upload{border:1px dashed #536982;border-radius:13px;padding:17px;text-align:center;color:var(--muted);cursor:pointer}
+.upload img{max-width:100%;max-height:210px;border-radius:10px;display:none;margin:10px auto 0}
+.result{display:none}
+.eyebrow{font-size:11px;letter-spacing:1.3px;color:var(--green);font-weight:800}
+.result h2{font-size:21px;margin:8px 0 12px}
+.output{white-space:pre-wrap;line-height:1.55;color:#e5edf7}
+.note{font-size:12px;color:var(--muted);line-height:1.45}
+.actions{display:flex;gap:9px;margin-top:14px}
+.actions button{flex:1}
+.footer{text-align:center;color:#71849d;font-size:11px;margin:24px 0 0}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">
+<div class="logo">LISTIQ <span>AI</span></div>
+<div class="tag">AI LISTING</div>
+</div>
 
-exports.handler = async (event) => {
-  if (event.httpMethod !== "POST") {
-    return { statusCode: 405, body: "Method not allowed" };
+<h1>Turn any item into a better listing</h1>
+<p class="sub">Create a professional sales listing from your product photo and details.</p>
+
+<section class="card">
+<label>Product photo</label>
+<div class="upload" onclick="document.getElementById('photo').click()">
+Tap to add a photo
+<input id="photo" type="file" accept="image/*" hidden>
+<img id="preview" alt="Product preview">
+</div>
+
+<label for="item">What are you selling?</label>
+<input id="item" placeholder="e.g. BMW E30 OEM hardtop">
+
+<div class="grid">
+<div>
+<label for="condition">Condition</label>
+<select id="condition">
+<option>Used</option>
+<option>New</option>
+<option>Like new</option>
+<option>For parts / repair</option>
+</select>
+</div>
+<div>
+<label for="market">Target market</label>
+<select id="market">
+<option>United Kingdom</option>
+<option>United States</option>
+<option>Germany</option>
+<option>France</option>
+<option>Australia</option>
+<option>Worldwide</option>
+</select>
+</div>
+</div>
+
+<label for="details">Extra details</label>
+<textarea id="details" placeholder="Brand, model, part number, defects, included accessories..."></textarea>
+
+<button class="primary" id="generateButton" onclick="generate()">Generate listing</button>
+<p class="note">AI-generated listing drafts. Always check product details and suggested information before publishing.</p>
+</section>
+
+<section class="card result" id="result">
+<div class="eyebrow">YOUR AI LISTING</div>
+<h2 id="title"></h2>
+<label>Description</label>
+<div class="output" id="description"></div>
+<label>Keywords</label>
+<div class="output" id="keywords"></div>
+<div class="actions">
+<button class="secondary" onclick="copyListing()">Copy listing</button>
+<button class="secondary" onclick="editAgain()">Edit</button>
+</div>
+</section>
+
+<p class="footer">LISTIQ AI · AI listing assistant</p>
+</main>
+
+<script>
+let photoData = "";
+
+document.getElementById("photo").addEventListener("change", event => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  if (file.size > 5 * 1024 * 1024) {
+    alert("Please choose a photo smaller than 5 MB.");
+    event.target.value = "";
+    return;
   }
 
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    photoData = reader.result;
+    const img = document.getElementById("preview");
+    img.src = photoData;
+    img.style.display = "block";
+  };
+
+  reader.readAsDataURL(file);
+});
+
+async function generate() {
+  const item = document.getElementById("item").value.trim();
+  const condition = document.getElementById("condition").value;
+  const market = document.getElementById("market").value;
+  const details = document.getElementById("details").value.trim();
+
+  if (!item) {
+    alert("Enter the product name first.");
+    return;
+  }
+
+  const button = document.getElementById("generateButton");
+  button.disabled = true;
+  button.textContent = "Creating your listing...";
+
   try {
-    const { item, condition, market, details } =
-      JSON.parse(event.body || "{}");
-
-    if (!item) {
-      return { statusCode: 400, body: "Item required" };
-    }
-
     const prompt = `
-Estimate a realistic resale price for this product.
+Create a professional sales listing for this product.
 
 Product: ${item}
 Condition: ${condition}
-Market: ${market}
-Details: ${details || "None"}
+Target market: ${market}
+Extra details: ${details || "Not provided"}
 
-Give an approximate resale estimate.
-Do not pretend you checked live listings.
-Use the local currency:
-UK GBP, USA USD, Germany EUR, France EUR,
-Australia AUD, Worldwide USD.
+${photoData ? "Analyze the attached product photo too." : ""}
 
-Return ONLY JSON:
-{
- "currency": "GBP",
- "recommended": 100,
- "minimum": 80,
- "maximum": 130,
- "explanation": "Short explanation"
-}
+Write:
+1. An attractive sales title.
+2. A detailed and honest product description.
+3. Important product features.
+4. A list of relevant search keywords.
+
+Do not invent specifications or claim features that are not confirmed.
+Use the target market's spelling and language.
+Return a clean, ready-to-publish listing.
 `;
 
-    const response = await fetch(
-      "https://api.openai.com/v1/responses",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`
-        },
-        body: JSON.stringify({
-          model: "gpt-6-luna",
-          input: prompt
-        })
-      }
-    );
+    const response = await fetch("/.netlify/functions/generate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        prompt: prompt,
+        image: photoData || null
+      })
+    });
 
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error?.message || "AI error");
+      throw new Error(data.error || "AI service error");
     }
 
-    const output = (data.output || [])
-      .flatMap(x => x.content || [])
-      .find(x => x.type === "output_text")?.text;
+    if (!data.listing) {
+      throw new Error("AI returned an empty listing.");
+    }
 
-    if (!output) throw new Error("No AI result");
+    document.getElementById("title").textContent =
+      item + " — " + condition;
 
-    return {
-      statusCode: 200,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(JSON.parse(output))
-    };
+    document.getElementById("description").textContent =
+      data.listing;
+
+    document.getElementById("keywords").textContent =
+      data.keywords || "See keywords in the listing description.";
+
+    document.getElementById("result").style.display = "block";
+    document.getElementById("result").scrollIntoView({
+      behavior: "smooth"
+    });
 
   } catch (error) {
-    return {
-      statusCode: 500,
-      body: JSON.stringify({ error: error.message })
-    };
+    alert("Could not generate listing: " + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Generate listing";
   }
-};
+}
+
+function copyListing() {
+  const text =
+    document.getElementById("title").textContent +
+    "\n\n" +
+    document.getElementById("description").textContent +
+    "\n\nKeywords: " +
+    document.getElementById("keywords").textContent;
+
+  navigator.clipboard.writeText(text)
+    .then(() => alert("Listing copied!"))
+    .catch(() => alert("Could not copy. Please select the text manually."));
+}
+
+function editAgain() {
+  document.getElementById("item").focus();
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js");
+  });
+}
+</script>
+</body>
+</html>
